@@ -11,7 +11,7 @@
     "install:all": "yarn install",
     "dev": "vite",
     "dev:server": "node back/server.js",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run --dir src --passWithNoTests",
     "reset-db": "node scripts/reset-db.js"
   },
   "dependencies": {

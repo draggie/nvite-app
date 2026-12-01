@@ -5,6 +5,7 @@ const request = require('supertest')
 const mockRef = {
     once: jest.fn(),
     set: jest.fn(),
+    push: jest.fn(),
 }
 
 const mockDatabase = {
@@ -304,6 +305,20 @@ describe('Lottery API Tests', () => {
             expect([2, 3, 5]).not.toContain(response.body.id)
             // Available options: User 1 (groupId: 1)
             expect(response.body.id).toBe(1)
+        })
+    })
+
+    describe('POST /event', () => {
+        it('stores a trimmed usage event under /events', async () => {
+            const response = await request(app)
+                .post('/event')
+                .send({ session: 'abc', event: 'x'.repeat(500), info: 'Ada' })
+
+            expect(response.status).toBe(204)
+            expect(mockDatabase.ref).toHaveBeenCalledWith('/events')
+            const saved = mockRef.push.mock.calls[0][0]
+            expect(saved).toMatchObject({ session: 'abc', info: 'Ada' })
+            expect(saved.event).toHaveLength(200)
         })
     })
 })

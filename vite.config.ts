@@ -7,7 +7,7 @@ export default defineConfig({
     plugins: [react()],
     server: {
         port: 3000,
-        proxy: { '/list': api, '/picklist': api, '/lottery': api, '/test': api },
+        proxy: { '/list': api, '/picklist': api, '/lottery': api, '/test': api, '/event': api },
     },
     build: { outDir: 'build' },
 })

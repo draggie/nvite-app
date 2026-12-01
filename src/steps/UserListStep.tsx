@@ -7,6 +7,7 @@ import { Toast } from 'primereact/toast'
 import { useUser } from '../context/user.context'
 import { ProgressSpinner } from 'primereact/progressspinner'
 import { useSelectRandom } from '../mutations/user.mutation'
+import { track } from '../utils/track'
 
 export const UserListStep: FC<IStep> = ({ onNext }) => {
     const toast = useRef<Toast | null>(null)
@@ -15,6 +16,7 @@ export const UserListStep: FC<IStep> = ({ onNext }) => {
     const { mutate, isError, isSuccess, data } = useSelectRandom(currentUser?.id as number)
 
     useEffect(() => {
+        if (isError) track('DRAW_REFUSED', currentUser?.name)
         if (isError)
             toast.current?.show({
                 severity: 'error',
@@ -26,6 +28,7 @@ export const UserListStep: FC<IStep> = ({ onNext }) => {
 
     useEffect(() => {
         if (isSuccess) {
+            track('DRAW_OK', currentUser?.name) // who drew, never who they got
             setTargetUser(data?.data)
             setTimeout(() => {
                 setIsLoading(false)

@@ -226,6 +226,24 @@ async function createApp() {
         }
     })
 
+    // Usage log: which screen each visit reached. Read it in the Firebase console under /events.
+    // ponytail: open endpoint, no rate limit; add one if strangers ever find the site
+    app.post('/event', async (req, res) => {
+        const text = (v) => String(v ?? '').slice(0, 200)
+        try {
+            await db.ref('/events').push({
+                at: new Date().toISOString(),
+                session: text(req.body?.session),
+                event: text(req.body?.event),
+                info: text(req.body?.info),
+                ua: text(req.get('user-agent')),
+            })
+        } catch (error) {
+            console.error('Error saving event:', error.message)
+        }
+        res.status(204).end()
+    })
+
     // Handle React Router - serve index.html for all non-API routes
     // This must be last, after static file serving
     // Express static middleware will handle static files before this route

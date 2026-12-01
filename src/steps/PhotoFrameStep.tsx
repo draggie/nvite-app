@@ -2,6 +2,7 @@ import React, { FC, useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from 'primereact/button'
 import { Card } from 'primereact/card'
 import { IStep } from '../interfaces/util'
+import { track } from '../utils/track'
 
 const CAPTION = 'Wesołych Świąt! 🎄'
 const FALLBACK_W = 800
@@ -98,7 +99,11 @@ export const PhotoFrameStep: FC<IStep> = ({ onNext }) => {
             }
             video.srcObject = stream
             video.play().catch(() => undefined) // autoPlay covers it; ignore autoplay rejections
-        } catch {
+            // Show the video right away: some phones never load a hidden video, so waiting
+            // for its metadata before showing it can wait forever.
+            setMode('camera')
+        } catch (e) {
+            track('PHOTO_CAMERA_FAILED', String(e))
             if (!aliveRef.current) return
             cameraFailedRef.current = true
             setMode('fallback')
@@ -125,7 +130,6 @@ export const PhotoFrameStep: FC<IStep> = ({ onNext }) => {
         const v = videoRef.current
         if (!v || !v.videoWidth || !v.videoHeight) return
         setDims({ w: v.videoWidth, h: v.videoHeight })
-        setMode('camera')
     }
 
     const capture = () => {
@@ -173,7 +177,13 @@ export const PhotoFrameStep: FC<IStep> = ({ onNext }) => {
             setPhoto(canvas.toDataURL('image/png'))
             setMode('captured')
         }
-        img.onerror = () => URL.revokeObjectURL(url)
+        img.onerror = () => {
+            URL.revokeObjectURL(url)
+            track('PHOTO_FILE_FAILED', file.type)
+            cameraFailedRef.current = true
+            stopStream()
+            setMode('fallback')
+        }
         img.src = url
     }
 
@@ -264,9 +274,17 @@ export const PhotoFrameStep: FC<IStep> = ({ onNext }) => {
                     </div>
                 </>
             )}
-            {mode === 'fallback' && (
+            {/* Always a way out: nobody may lose their result because a camera or file picker misbehaves */}
+            {mode !== 'captured' && (
                 <div style={buttonRow}>
-                    <Button label='Dalej' icon='pi pi-arrow-right' disabled />
+                    <Button
+                        label='Nie dziś, pomiń zdjęcie'
+                        text
+                        onClick={() => {
+                            track('PHOTO_SKIPPED', mode)
+                            onNext()
+                        }}
+                    />
                 </div>
             )}
         </Card>

@@ -11,15 +11,9 @@ const mockDatabase = {
     ref: jest.fn((path) => mockRef),
 }
 
-const mockAdmin = {
-    initializeApp: jest.fn(),
-    credential: {
-        cert: jest.fn(),
-    },
-    database: jest.fn(() => mockDatabase),
-}
-
-jest.mock('firebase-admin', () => mockAdmin)
+// firebase-admin 14 only has the modular entry points
+jest.mock('firebase-admin/app', () => ({ initializeApp: jest.fn(), cert: jest.fn() }))
+jest.mock('firebase-admin/database', () => ({ getDatabase: jest.fn(() => mockDatabase) }))
 
 // Mock dotenv
 jest.mock('dotenv', () => ({
@@ -150,10 +144,10 @@ describe('Lottery API Tests', () => {
         it('should successfully run lottery for user id 1', async () => {
             // User 1 (groupId: 1) should not get:
             // - User 1 (self)
-            // - User 2, 3, 5 (already mapped as targets)
+            // - User 2, 4, 5 (already mapped as targets)
             // - Users with groupId 1 (same group - but only user 1 has groupId 1)
-            // Available: User 4 (groupId: 4), User 6 (groupId: 4)
-            // Since randomIntFromInterval is mocked to return min, it will pick first available (User 4)
+            // Available: User 3 (groupId: 3), User 6 (groupId: 4)
+            // Since randomIntFromInterval is mocked to return min, it will pick first available (User 3)
 
             const response = await request(app).post('/lottery/1')
             expect(response.status).toBe(200)
@@ -162,12 +156,12 @@ describe('Lottery API Tests', () => {
             expect(response.body).toHaveProperty('groupId')
             // Should not be user 1 (self)
             expect(response.body.id).not.toBe(1)
-            // Should not be already mapped targets (2, 3, 5)
-            expect([2, 3, 5]).not.toContain(response.body.id)
+            // Should not be already mapped targets (2, 4, 5)
+            expect([2, 4, 5]).not.toContain(response.body.id)
             // Should not be same group (groupId: 1)
             expect(response.body.groupId).not.toBe(1)
             // Should be one of the available users (4 or 6)
-            expect([4, 6]).toContain(response.body.id)
+            expect([3, 6]).toContain(response.body.id)
         })
 
         it('should successfully run lottery for user id 4', async () => {
@@ -211,7 +205,7 @@ describe('Lottery API Tests', () => {
             // Should not be same group
             expect(result.groupId).not.toBe(1)
             // Should not be already mapped targets
-            expect([2, 3, 5]).not.toContain(result.id)
+            expect([2, 4, 5]).not.toContain(result.id)
         })
 
         it('should save the mapping to Firebase after successful lottery', async () => {

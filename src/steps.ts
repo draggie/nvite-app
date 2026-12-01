@@ -12,6 +12,8 @@ import { ClickFrenzyStep } from './steps/ClickFrenzyStep'
 import { SnowballFightStep } from './steps/SnowballFightStep'
 import { ErrorDialogStep } from './steps/ErrorDialogStep'
 import { TilePuzzleStep } from './steps/TilePuzzleStep'
+import { PhotoFrameStep } from './steps/PhotoFrameStep'
+import { SantaDeliveryStep } from './steps/SantaDeliveryStep'
 
 export enum Steps {
     PICK_USER,
@@ -26,6 +28,8 @@ export enum Steps {
     PUZZLE,
     PHONE_ROTATION,
     ERROR_DIALOG,
+    PHOTO_FRAME,
+    SANTA_DELIVERY,
     FINAL_STEP,
 }
 
@@ -57,10 +61,6 @@ const allStepComponents: IStepComponent[] = [
         component: RunningButtonStep,
     },
     {
-        order: Steps.RUNNING_BUTTON,
-        component: RunningButtonStep,
-    },
-    {
         order: Steps.SANTA_STEP,
         component: SantaStep,
     },
@@ -85,6 +85,14 @@ const allStepComponents: IStepComponent[] = [
         component: ErrorDialogStep,
     },
     {
+        order: Steps.PHOTO_FRAME,
+        component: PhotoFrameStep,
+    },
+    {
+        order: Steps.SANTA_DELIVERY,
+        component: SantaDeliveryStep,
+    },
+    {
         order: Steps.FINAL_STEP,
         component: FinalStep,
     },
@@ -102,6 +110,10 @@ const shuffleArray = <T,>(array: T[]): T[] => {
 
 // Create randomized step sequence (first, second, and last are fixed)
 const createRandomizedSteps = (): IStepComponent[] => {
+    // Dev only: http://localhost:3000/?step=SANTA_DELIVERY shows a single step, for testing.
+    const only = import.meta.env.DEV && new URLSearchParams(window.location.search).get('step')
+    if (only) return allStepComponents.filter(s => Steps[s.order] === only)
+
     // Get first step (PICK_USER)
     const firstStep = allStepComponents.find(s => s.order === Steps.PICK_USER)!
     

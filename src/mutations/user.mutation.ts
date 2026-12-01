@@ -1,9 +1,11 @@
-import { useMutation } from 'react-query'
+import { useMutation } from '@tanstack/react-query'
 import axios from 'axios'
 import { IUser } from '../ListPicker'
 
 export const useSelectRandom = (id: number) => {
-    return useMutation(async () => {
-        return await axios.post<IUser>('/lottery/' + id)
+    return useMutation({
+        mutationFn: async () => {
+            return await axios.post<IUser>('/lottery/' + id)
+        },
     })
 }

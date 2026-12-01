@@ -4,7 +4,7 @@ A fun interactive gift-picking application built with React and Express.
 
 ## Prerequisites
 
-- Node.js 20.x (use `.nvmrc` or check `package.json` engines)
+- Node.js 24.x (use `.nvmrc` or check `package.json` engines)
 - Yarn package manager
 
 ## Local Development
@@ -18,7 +18,7 @@ A fun interactive gift-picking application built with React and Express.
 
 2. **Run development mode (recommended):**
    
-   In one terminal, start the React dev server:
+   In one terminal, start the Vite dev server:
    ```bash
    yarn dev
    ```
@@ -30,7 +30,7 @@ A fun interactive gift-picking application built with React and Express.
    ```
    This starts the Express API on http://localhost:3001.
 
-   The React dev server is configured to proxy API requests to the backend automatically, so API calls will work seamlessly.
+   The Vite dev server is configured to proxy API requests to the backend automatically, so API calls will work seamlessly.
 
 ### Production Build (Local Testing)
 
@@ -41,7 +41,7 @@ To test the production build locally:
    yarn build
    ```
    This will:
-   - Build the React frontend to `build/`
+   - Build the frontend with Vite to `build/`
    - Copy the build to `back/public/build/`
 
 2. **Start the production server:**
@@ -52,11 +52,12 @@ To test the production build locally:
 
 ## Available Scripts
 
-- `yarn dev` - Start React development server (port 3000)
+- `yarn dev` - Start Vite development server (port 3000)
 - `yarn dev:server` - Start Express API server (port 3001)
 - `yarn build` - Build for production
 - `yarn start` - Start production server
 - `yarn test` - Run tests
+- `yarn reset-db` - Reset the Firebase list and draws (asks for confirmation)
 
 ## Project Structure
 
@@ -79,4 +80,4 @@ nvite-app/
 
 ## Deployment
 
-See [DEPLOYMENT.md](./DEPLOYMENT.md) for Render deployment instructions.
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for Render deployment, Firebase setup and the yearly reset routine.

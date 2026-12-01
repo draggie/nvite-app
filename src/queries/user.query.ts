@@ -1,8 +1,11 @@
-import { useQuery } from 'react-query'
+import { useQuery } from '@tanstack/react-query'
 import axios from 'axios'
 
 export const useUserList = () =>
-    useQuery('userList', async () => {
-        const response = await axios.get('/list')
-        return response.data
+    useQuery({
+        queryKey: ['userList'],
+        queryFn: async () => {
+            const response = await axios.get('/list')
+            return response.data
+        },
     })

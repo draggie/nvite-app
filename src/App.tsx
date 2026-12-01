@@ -4,7 +4,7 @@ import Header from './Header'
 import { UserProvider } from './context/user.context'
 import { useMagic } from './context/magic.context'
 import { Steps, steps, getStepByIndex, getTotalSteps } from './steps'
-import { QueryClient, QueryClientProvider } from 'react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 const queryClient = new QueryClient()
 function App() {

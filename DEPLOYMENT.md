@@ -1,126 +1,47 @@
-# Deployment Guide for Render
+# Deployment (Render + Firebase)
 
-This guide will help you deploy the nvite-app to Render.
+The app runs as one Render web service (`render.yaml`). Names and draws live in
+Firebase Realtime Database (`/list`, `/mapped`), so nothing is stored on Render's disk.
 
-## Prerequisites
+## Environment variables
 
-1. A GitHub account with this repository
-2. A Render account (sign up at https://render.com)
+Set in the Render dashboard (and in a local `.env` for development):
 
-## Deployment Steps
+- `FIREBASE_SERVICE_ACCOUNT` - service account JSON as a single-line string
+- `FIREBASE_DATABASE_URL` - Realtime Database URL, e.g. `https://<project>-default-rtdb.firebaseio.com`
 
-### Option 1: Using render.yaml (Recommended)
+Render sets `PORT` and `NODE_ENV` itself. Use Node 24.
 
-1. **Push your code to GitHub** (if not already done)
-   ```bash
-  xd
-   git commit -m "Prepare for Render deployment"
-   git push origin main
-   ```
-
-2. **Connect to Render**
-   - Go to https://dashboard.render.com
-   - Click "New +" → "Blueprint"
-   - Connect your GitHub repository
-   - Render will automatically detect the `render.yaml` file
-
-3. **Deploy**
-   - Render will automatically start the deployment
-   - The build process will:
-     - Install all dependencies
-     - Build the React frontend
-     - Copy the build to `back/public/build`
-     - Start the Express server
-
-### Option 2: Manual Setup
-
-1. **Create a new Web Service**
-   - Go to https://dashboard.render.com
-   - Click "New +" → "Web Service"
-   - Connect your GitHub repository
-
-2. **Configure the service:**
-   - **Name**: `nvite-app` (or your preferred name)
-   - **Environment**: `Node`
-   - **Build Command**: `npm run build`
-   - **Start Command**: `npm start`
-   - **Plan**: Free (or choose a paid plan)
-
-3. **Environment Variables** (required for persistent storage):
-   - `NODE_ENV`: `production` (already set in render.yaml)
-   - `PORT`: Automatically set by Render
-   - `JSONBIN_API_KEY`: Your JSONBin.io API key (see below)
-   - `JSONBIN_BIN_ID`: Your JSONBin.io Bin ID (optional, auto-generated if not set)
-
-**Setting up JSONBin.io for persistent storage:**
-
-Since Render's free tier uses ephemeral disk storage, lottery results need to be stored externally. The app uses JSONBin.io (free tier) for this:
-
-1. Go to https://jsonbin.io and sign up (free account)
-2. Create a new "Bin" - this will give you a Bin ID
-3. Go to API Keys section and create a Master Key
-4. In Render dashboard, add these environment variables:
-   - `JSONBIN_API_KEY`: Your Master Key from JSONBin.io
-   - `JSONBIN_BIN_ID`: Your Bin ID (or leave empty to auto-generate)
-
-**Note:** If `JSONBIN_API_KEY` is not set, the app will fall back to file storage (which won't persist on Render free tier).
-
-4. **Deploy**
-   - Click "Create Web Service"
-   - Render will start building and deploying
-
-## How It Works
-
-1. **Build Process**:
-   - `npm run build` runs `build:frontend` which builds the React app
-   - Then runs `build:backend` which copies the build to `back/public/build`
-
-2. **Server**:
-   - Express server serves:
-     - API routes: `/list`, `/picklist`, `/lottery/:id`
-     - Static React app from `back/public/build`
-     - All non-API routes serve `index.html` for React Router
-
-3. **API Calls**:
-   - Frontend uses relative paths (`/list`, `/lottery/:id`)
-   - These are handled by the Express server
-
-## Local Development
-
-To test the production build locally:
+## Local run
 
 ```bash
-# Install all dependencies
-npm run install:all
-
-# Build the app
-npm run build
-
-# Start the server
-npm start
+yarn install
+yarn dev          # Vite dev server, http://localhost:3000
+yarn dev:server   # Express API, http://localhost:3001 (second terminal)
 ```
 
-The app will be available at http://localhost:3001
+Production build locally: `yarn build && yarn start` (http://localhost:3001).
+
+The photo step needs the camera, which needs HTTPS. Render provides it and
+`localhost` also counts as secure.
+
+## Yearly routine
+
+1. Edit `back/public/list.json`: each person needs `id` (unique number), `name`, and
+   `groupId`. People with the same `groupId` never draw each other.
+2. Run `yarn reset-db`. It checks the file, shows what it will write and how many draws
+   it will delete, and only acts if you type `RESET`. Anything else aborts with nothing written.
+   It uses the credentials in `.env`, i.e. the live database.
+3. `git push origin master` - Render redeploys.
+4. Open the site and check the list. Do not draw, a draw is permanent.
+
+## First-time setup
+
+1. Create a Firebase project with a Realtime Database, and download a service account
+   key (Project settings -> Service accounts).
+2. In Render choose New + -> Blueprint, connect the repo, then fill in the two env vars above.
 
 ## Troubleshooting
 
-### Build fails
-- Check that all dependencies are in the root `package.json`
-- Ensure Node.js version is 18+ (check `package.json` engines)
-
-### API calls fail
-- Verify the server is serving from `back/public/build`
-- Check that the build was copied correctly
-- Ensure API routes are defined before the catch-all route
-
-### Static files not loading
-- Check that React build output is in `back/public/build`
-- Verify the static middleware is configured correctly
-
-## Notes
-
-- The free tier on Render may spin down after 15 minutes of inactivity
-- Lottery results are stored in JSONBin.io to persist across server restarts
-- If JSONBin.io is not configured, results will be lost when the server restarts
-- For production, consider upgrading to a paid plan for better reliability
-
+- Server fails at start with "Missing Firebase configuration": an env var is empty.
+- Free tier spins down after ~15 minutes idle; the first request is slow.

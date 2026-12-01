@@ -10,12 +10,13 @@ var cors = require('cors')
 var fs = require('fs')
 const { values } = require('lodash')
 const { randomIntFromInterval } = require('./util')
-const admin = require('firebase-admin')
+const { safeTargets } = require('./lottery')
+const { initializeApp, cert } = require('firebase-admin/app')
+const { getDatabase } = require('firebase-admin/database')
 
 // Initialize Firebase Admin
 const FIREBASE_SERVICE_ACCOUNT = process.env.FIREBASE_SERVICE_ACCOUNT
 const FIREBASE_DATABASE_URL = process.env.FIREBASE_DATABASE_URL
-console.log(FIREBASE_SERVICE_ACCOUNT, FIREBASE_DATABASE_URL)
 
 if (!FIREBASE_SERVICE_ACCOUNT || !FIREBASE_DATABASE_URL) {
     throw new Error(
@@ -33,8 +34,8 @@ try {
         serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, '\n')
     }
 
-    admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount),
+    initializeApp({
+        credential: cert(serviceAccount),
         databaseURL: FIREBASE_DATABASE_URL,
     })
     console.log('Firebase initialized successfully')
@@ -42,7 +43,7 @@ try {
     throw new Error(`Failed to initialize Firebase: ${error.message}`)
 }
 
-const db = admin.database()
+const db = getDatabase()
 
 // Load mapped data from Firebase
 async function loadMappedData() {
@@ -193,15 +194,8 @@ async function createApp() {
                 return
             }
 
-            // Get all mapped targets, filtering out null values
-            const mappedValues = Array.isArray(mapped) 
-                ? mapped.filter(x => x && x.id) 
-                : values(mapped).filter(x => x && x.id)
-
-            const filtered = publicList
-                .filter(q => !mappedValues.some(x => x.id === q.id))
-                .filter(q => q.id !== actor.id)
-                .filter(q => q.groupId !== actor.groupId)
+            // Only picks that leave a valid draw for everyone still to come (see lottery.js)
+            const filtered = safeTargets(publicList, Array.isArray(mapped) ? mapped : [], actor)
 
             if (filtered.length === 0) {
                 res.status(400).json({ error: 'No available targets' })
@@ -235,7 +229,7 @@ async function createApp() {
     // Handle React Router - serve index.html for all non-API routes
     // This must be last, after static file serving
     // Express static middleware will handle static files before this route
-    app.get('*', (req, res) => {
+    app.get('/{*splat}', (req, res) => {
         // Don't serve index.html for API routes
         if (
             req.path.startsWith('/api/') ||

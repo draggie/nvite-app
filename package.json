@@ -3,70 +3,45 @@
   "version": "0.1.0",
   "private": true,
   "main": "back/server.js",
-  "proxy": "http://localhost:3001",
   "scripts": {
     "start": "node back/server.js",
     "build": "yarn build:frontend && yarn build:backend",
-    "build:frontend": "react-scripts build",
+    "build:frontend": "vite build",
     "build:backend": "node scripts/copy-build.js",
     "install:all": "yarn install",
-    "dev": "react-scripts start",
+    "dev": "vite",
     "dev:server": "node back/server.js",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "test": "vitest run --passWithNoTests",
+    "reset-db": "node scripts/reset-db.js"
   },
   "dependencies": {
-    "@testing-library/jest-dom": "^5.11.4",
-    "@testing-library/react": "^11.1.0",
-    "@testing-library/user-event": "^12.1.10",
-    "@types/jest": "^26.0.15",
-    "@types/node": "^12.0.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "axios": "^0.29.0",
-    "cookie-parser": "^1.4.3",
-    "cors": "^2.8.5",
-    "dotenv": "^17.2.3",
-    "express": "^4.16.3",
-    "firebase-admin": "^13.6.0",
-    "formik": "^2.2.9",
-    "lodash": "^4.17.21",
-    "primeflex": "3.3.1",
-    "primeicons": "^6.0.1",
-    "primereact": "^10.1.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-query": "^3.39.3",
-    "react-scripts": "^5.0.1",
-    "react-transition-group": "^4.4.2",
-    "request": "^2.88.0",
-    "typescript": "^5.7.2",
-    "web-vitals": "^1.0.1",
-    "yup": "^0.32.11"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+    "@tanstack/react-query": "^5.108.4",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "axios": "^1.21.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "firebase-admin": "^14.5.1",
+    "formik": "^2.4.9",
+    "lodash": "^4.18.1",
+    "primeflex": "^4.0.0",
+    "primeicons": "^8.1.0",
+    "primereact": "^10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6",
+    "yup": "^1.7.1"
   },
   "devDependencies": {
-    "prettier": "^3.1.0"
+    "@vitejs/plugin-react": "^6.3.0",
+    "prettier": "^3.10.1",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
   "engines": {
-    "node": "20.x",
-    "npm": ">=9.0.0"
+    "node": ">=22"
   }
 }

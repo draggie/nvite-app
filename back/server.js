@@ -186,11 +186,9 @@ async function createApp() {
                 ? (mapped[actor.id] || null)
                 : mapped[actor.id]
             
+            // Already drew: no new lottery, just remind them of the saved result
             if (existingMapping) {
-                res.status(412).json({
-                    error: 'Lottery already completed for this user',
-                    result: existingMapping,
-                })
+                res.json({ ...existingMapping, reminder: true })
                 return
             }
 

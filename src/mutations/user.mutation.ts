@@ -5,7 +5,7 @@ import { IUser } from '../ListPicker'
 export const useSelectRandom = (id: number) => {
     return useMutation({
         mutationFn: async () => {
-            return await axios.post<IUser>('/lottery/' + id)
+            return await axios.post<IUser & { reminder?: boolean }>('/lottery/' + id)
         },
     })
 }

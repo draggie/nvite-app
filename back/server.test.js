@@ -121,25 +121,25 @@ describe('Lottery API Tests', () => {
             expect(response.status).toBe(404)
         })
 
-        it('should return 412 if lottery already completed for user id 2', async () => {
+        it('should remind user id 2 of the saved result without drawing again', async () => {
             const response = await request(app).post('/lottery/2')
-            expect(response.status).toBe(412)
-            expect(response.body.error).toBe('Lottery already completed for this user')
-            expect(response.body.result).toEqual({ id: 5, name: 'Maciek', groupId: 3 })
+            expect(response.status).toBe(200)
+            expect(response.body).toEqual({ ...{ id: 5, name: 'Maciek', groupId: 3 }, reminder: true })
+            expect(mockRef.set).not.toHaveBeenCalled()
         })
 
-        it('should return 412 if lottery already completed for user id 3', async () => {
+        it('should remind user id 3 of the saved result without drawing again', async () => {
             const response = await request(app).post('/lottery/3')
-            expect(response.status).toBe(412)
-            expect(response.body.error).toBe('Lottery already completed for this user')
-            expect(response.body.result).toEqual({ id: 2, name: 'Ada Razik', groupId: 2 })
+            expect(response.status).toBe(200)
+            expect(response.body).toEqual({ ...{ id: 2, name: 'Ada Razik', groupId: 2 }, reminder: true })
+            expect(mockRef.set).not.toHaveBeenCalled()
         })
 
-        it('should return 412 if lottery already completed for user id 5', async () => {
+        it('should remind user id 5 of the saved result without drawing again', async () => {
             const response = await request(app).post('/lottery/5')
-            expect(response.status).toBe(412)
-            expect(response.body.error).toBe('Lottery already completed for this user')
-            expect(response.body.result).toEqual({ id: 4, name: 'Robert Zawadzki', groupId: 4 })
+            expect(response.status).toBe(200)
+            expect(response.body).toEqual({ ...{ id: 4, name: 'Robert Zawadzki', groupId: 4 }, reminder: true })
+            expect(mockRef.set).not.toHaveBeenCalled()
         })
 
         it('should successfully run lottery for user id 1', async () => {
@@ -264,7 +264,7 @@ describe('Lottery API Tests', () => {
 
                 const response = await request(testApp).post(`/lottery/${userId}`)
                 
-                if (response.status === 412) {
+                if (response.body.reminder) {
                     // Already completed, skip
                     console.log(`User ${userId} already has a mapping`)
                     continue

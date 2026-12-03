@@ -8,14 +8,12 @@ import { useUser } from '../context/user.context'
 import { ProgressSpinner } from 'primereact/progressspinner'
 import { useSelectRandom } from '../mutations/user.mutation'
 import { track } from '../utils/track'
-import axios from 'axios'
-
-const DREW_AS = 'drewAs'
 
 export const UserListStep: FC<IStep> = ({ onNext }) => {
     const toast = useRef<Toast | null>(null)
     const { currentUser, setCurrentUser, setTargetUser } = useUser()
     const [isLoading, setIsLoading] = useState(false)
+    const [reminded, setReminded] = useState(false)
     const { mutate, isError, isSuccess, data } = useSelectRandom(currentUser?.id as number)
 
     useEffect(() => {
@@ -29,45 +27,29 @@ export const UserListStep: FC<IStep> = ({ onNext }) => {
         setIsLoading(false)
     }, [isError])
 
-    // A device that already drew (and then got stuck or reloaded) picks its draw back up.
-    // Only the drawer is remembered here; the result always comes from the server, which
-    // answers 412 with the saved result, or 200 with a fresh draw if the draw was reset.
     useEffect(() => {
-        let saved: IUser | null = null
-        try {
-            saved = JSON.parse(localStorage.getItem(DREW_AS) ?? 'null')
-        } catch {
-            // storage blocked or garbage: just show the list
+        if (!isSuccess) return
+        setTargetUser(data?.data)
+        // Already drew earlier: the server sends the saved result back, so show it straight away
+        if (data?.data.reminder) {
+            track('REMINDER', currentUser?.name)
+            setIsLoading(false)
+            setReminded(true)
+            return
         }
-        if (!saved?.id) return
-        setIsLoading(true)
-        setCurrentUser(saved)
-        axios
-            .post('/lottery/' + saved.id, null, { validateStatus: s => s === 200 || s === 412 })
-            .then(r => {
-                track('RESUMED', saved?.name)
-                setTargetUser(r.status === 200 ? r.data : r.data.result)
-                onNext()
-            })
-            .catch(() => setIsLoading(false))
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
-
-    useEffect(() => {
-        if (isSuccess) {
-            track('DRAW_OK', currentUser?.name) // who drew, never who they got
-            try {
-                localStorage.setItem(DREW_AS, JSON.stringify(currentUser))
-            } catch {
-                // storage blocked: no resume on this device, the draw itself is fine
-            }
-            setTargetUser(data?.data)
-            setTimeout(() => {
-                setIsLoading(false)
-                onNext()
-            }, 5000)
-        }
+        track('DRAW_OK', currentUser?.name) // who drew, never who they got
+        setTimeout(() => {
+            setIsLoading(false)
+            onNext()
+        }, 5000)
     }, [isSuccess, data, setTargetUser, onNext])
+
+    if (reminded)
+        return (
+            <Card title='Kula ma dobrą pamięć'>
+                {currentUser?.name}, losowanie masz już za sobą. Twój wynik to: <b>{data?.data.name}</b>
+            </Card>
+        )
 
     return (
         <>
